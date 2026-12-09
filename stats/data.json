@@ -1,0 +1,90 @@
+{
+  "updated_at": "2026-12-09T19:39:00+02:00",
+  "updated_label": "٩ ديسمبر ٢٠٢٦ · ٧:٣٩ م",
+  "total": 120,
+  "total_note": "مجموع المشاهدات المقروءة من الاستوديوهات",
+  "platforms": [
+    {
+      "id": "youtube",
+      "name": "يوتيوب",
+      "handle": "نيترو بلس",
+      "url": "https://www.youtube.com/channel/UCuOCnTJmcGLaylHVsGNq9Rw",
+      "views": 120,
+      "status": "ok",
+      "note": null,
+      "items": [
+        {
+          "title": "جهاز دخل المحل ومحدش عارف هو فين",
+          "views": 120,
+          "published": "٩ ديسمبر ٢٠٢٦"
+        },
+        {
+          "title": "سجل محلك وخد كود خاص بيك",
+          "views": 0,
+          "published": "٩ ديسمبر ٢٠٢٦"
+        },
+        {
+          "title": "البضاعة خلصت وانت مش واخد بالك",
+          "views": 0,
+          "published": "٩ ديسمبر ٢٠٢٦"
+        },
+        {
+          "title": "آخر الشهر ومش عارف مكسبك كام؟",
+          "views": 0,
+          "published": "٩ ديسمبر ٢٠٢٦"
+        },
+        {
+          "title": "صاحب محل موبايل؟ الورقة دي بتضيّع لك فلوس",
+          "views": 0,
+          "published": "٩ ديسمبر ٢٠٢٦"
+        }
+      ]
+    },
+    {
+      "id": "tiktok",
+      "name": "تيك توك",
+      "handle": "@nitroplus.eg",
+      "url": "https://www.tiktok.com/@nitroplus.eg",
+      "views": 0,
+      "status": "ok",
+      "note": null,
+      "items": [
+        {
+          "title": "سجل محلك وخد كود خاص بيك",
+          "views": 0,
+          "published": "٩ ديسمبر ٢٠٢٦"
+        },
+        {
+          "title": "البضاعة خلصت وانت مش واخد بالك",
+          "views": 0,
+          "published": "٩ ديسمبر ٢٠٢٦"
+        },
+        {
+          "title": "آخر الشهر ومش عارف مكسبك كام؟",
+          "views": 0,
+          "published": "٩ ديسمبر ٢٠٢٦"
+        },
+        {
+          "title": "جهاز دخل المحل ومحدش عارف هو فين",
+          "views": 0,
+          "published": "٩ ديسمبر ٢٠٢٦"
+        },
+        {
+          "title": "كل جهاز في ورقة، وبعدين الورقة تضيع",
+          "views": 0,
+          "published": "٩ ديسمبر ٢٠٢٦"
+        }
+      ]
+    },
+    {
+      "id": "instagram",
+      "name": "إنستجرام",
+      "handle": "@nitroplus.eg",
+      "url": "https://www.instagram.com/nitroplus.eg/",
+      "views": null,
+      "status": "unavailable",
+      "note": "إنستجرام مش بيعرض عدد المشاهدات للبوستات الصورية، والأكونت لسه مش أكونت احترافي فمفيش إنسايتس. الخمس بوستات كلها صور.",
+      "items": []
+    }
+  ]
+}
