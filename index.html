@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>نيترو — إدارة المحل كلها في نظام واحد</title>
+    <meta name="description" content="نيترو بيجمع الصيانة والمخزون والفواتير والحجوزات في شاشة واحدة. احجز نسختك قبل النشر يوم ١ يناير ٢٠٢٧." />
+    <meta name="theme-color" content="#0B0A09" />
+    <meta property="og:title" content="نيترو — إدارة المحل كلها في نظام واحد" />
+    <meta property="og:description" content="احجز نسختك قبل النشر يوم ١ يناير ٢٠٢٧." />
+    <meta property="og:type" content="website" />
+    <style>
+      html,body{margin:0;background:#0B0A09;color:#fff}
+      #nitro-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+        background:#0B0A09;transition:opacity .3s ease}
+      #nitro-splash.is-gone{opacity:0;pointer-events:none}
+      #nitro-splash .flame{width:58px;height:58px;animation:np 1.6s ease-in-out infinite}
+      #nitro-splash .word{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:30px;font-weight:900;letter-spacing:.02em;color:#fff}
+      #nitro-splash .sub{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:11px;font-weight:700;letter-spacing:.42em;color:#FF4D1C;margin-top:-12px}
+      #nitro-splash .bar{width:132px;height:3px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+      #nitro-splash .bar i{display:block;width:40%;height:100%;background:#FF4D1C;border-radius:99px;animation:nb 1.1s ease-in-out infinite}
+      @keyframes np{0%,100%{transform:scale(1);opacity:.92}50%{transform:scale(1.07);opacity:1}}
+      @keyframes nb{0%{transform:translateX(120%)}100%{transform:translateX(-260%)}}
+    </style>
+    <script type="module" crossorigin src="/assets/main-BywdlARA.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/client-C9yhCDaK.js">
+    <link rel="stylesheet" crossorigin href="/assets/main-CbIpB1rT.css">
+  </head>
+  <body>
+    <div id="nitro-splash" aria-hidden="true">
+      <svg class="flame" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12.6 1.8c1.9 3.4 1.4 5.2.2 6.9-1.2 1.7-3.1 3-3.1 5.9 0 2.9 2.2 5.2 5 5.2s5-2.3 5-5.2c0-1.8-.7-3-1.6-4.1.1 1.3-.5 2.2-1.4 2.5.6-3.3-1-7.5-4.1-11.2z" fill="#FF4D1C"/>
+        <path d="M6.6 9.4c-1.6 1.6-2.6 3.7-2.6 6 0 3.7 3 6.7 6.7 6.7.7 0 1.4-.1 2-.3-4.4-.6-7.5-4.1-7.5-8.4 0-1.5.5-2.8 1.4-4z" fill="#FF4D1C" opacity=".55"/>
+      </svg>
+      <div class="word">نيترو</div>
+      <div class="sub">NITRO ERP</div>
+      <div class="bar"><i></i></div>
+    </div>
+    <div id="root"></div>
+  </body>
+</html>
