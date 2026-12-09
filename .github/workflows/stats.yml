@@ -17,72 +17,109 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Update YouTube numbers from the Data API
-        env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+
+      - name: Read YouTube view counts from the public channel page
         run: |
           cat > /tmp/update_stats.py <<'PYEOF'
-import json, os, sys, urllib.request
-from datetime import datetime
-from zoneinfo import ZoneInfo
+          import json, re, sys, time, urllib.request
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
 
-CAIRO = ZoneInfo("Africa/Cairo")
-AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
-MONTHS = {1:"يناير",2:"فبراير",3:"مارس",4:"أبريل",5:"مايو",6:"يونيو",7:"يوليو",8:"أغسطس",9:"سبتمبر",10:"أكتوبر",11:"نوفمبر",12:"ديسمبر"}
+          CAIRO = ZoneInfo("Africa/Cairo")
+          URL = "https://www.youtube.com/@nitropluseg/shorts?hl=en&gl=US"
+          UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+          AR = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+          MONTHS = {1:"يناير",2:"فبراير",3:"مارس",4:"أبريل",5:"مايو",6:"يونيو",7:"يوليو",8:"أغسطس",9:"سبتمبر",10:"أكتوبر",11:"نوفمبر",12:"ديسمبر"}
+          PATH = "stats/data.json"
 
-def ar(n):
-    s = f"{n:,}".replace(",", "٬")
-    return s.translate(AR)
+          def ar(n):
+              return str(n).translate(AR)
 
-def label(dt):
-    h = dt.hour % 12 or 12
-    ampm = "ص" if dt.hour < 12 else "م"
-    return f"{ar(dt.day)} {MONTHS[dt.month]} {ar(dt.year)} · {ar(h)}:{ar(dt.minute):0>2} {ampm}"
+          def ar_group(n):
+              return f"{n:,}".replace(",", "٬").translate(AR)
 
-PATH = "stats/data.json"
-data = json.load(open(PATH, encoding="utf-8"))
-yt = next(p for p in data["platforms"] if p["id"] == "youtube")
-key = os.environ.get("YOUTUBE_API_KEY", "").strip()
-if not key:
-    print("no YOUTUBE_API_KEY set; leaving file untouched")
-    sys.exit(0)
+          def label(dt):
+              h = dt.hour % 12 or 12
+              ampm = "ص" if dt.hour < 12 else "م"
+              return f"{ar(dt.day)} {MONTHS[dt.month]} {ar(dt.year)} · {ar(h)}:{ar(dt.minute):0>2} {ampm}"
 
-ids = [it["id"] for it in yt["items"] if it.get("id")]
-url = ("https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet"
-       "&id=" + ",".join(ids) + "&key=" + key)
-with urllib.request.urlopen(url, timeout=30) as r:
-    payload = json.load(r)
+          def fetch():
+              req = urllib.request.Request(URL, headers={
+                  "User-Agent": UA,
+                  "Accept-Language": "en-US,en;q=0.9",
+                  "Accept": "text/html,application/xhtml+xml",
+              })
+              with urllib.request.urlopen(req, timeout=45) as r:
+                  return r.read().decode("utf-8", "replace")
 
-stats = {v["id"]: int(v["statistics"].get("viewCount", 0)) for v in payload.get("items", [])}
-if not stats:
-    print("YouTube returned no items; leaving file untouched")
-    sys.exit(0)
+          def to_int(text):
+              t = text.strip()
+              if t.lower() in ("no views", "no view"):
+                  return 0
+              m = re.match(r"^([\d.,]+)\s*(K|M|B)?\s+views?$", t)
+              if not m:
+                  return None
+              val = float(m.group(1).replace(",", ""))
+              return int(round(val * {"K": 1e3, "M": 1e6, "B": 1e9}.get(m.group(2), 1)))
 
-old_total = yt.get("views")
-new_items, total = [], 0
-for it in yt["items"]:
-    v = stats.get(it.get("id"), it.get("views", 0))
-    total += v
-    new_items.append({**it, "views": v})
-new_items.sort(key=lambda x: -x["views"])
+          def parse(html):
+              out = {}
+              pattern = re.compile(
+                  r'"shorts-shelf-item-([A-Za-z0-9_-]{11})".{0,8000}?'
+                  r'"secondaryText":\{"content":"([^"]+)"\}', re.S)
+              for vid, raw in pattern.findall(html):
+                  n = to_int(raw)
+                  if n is not None and vid not in out:
+                      out[vid] = n
+              return out
 
-now = datetime.now(CAIRO)
-yt["prev_views"] = old_total
-yt["prev_at"] = yt.get("read_at")
-yt["views"] = total
-yt["items"] = new_items
-yt["read_at"] = now.isoformat(timespec="seconds")
-yt["read_label"] = label(now)
-yt["status"] = "ok"
-yt["source"] = "YouTube Data API v3"
-data["updated_at"] = now.isoformat(timespec="seconds")
-data["updated_label"] = label(now)
-data["total"] = sum(p["views"] for p in data["platforms"] if isinstance(p.get("views"), int))
+          data = json.load(open(PATH, encoding="utf-8"))
+          yt = next(p for p in data["platforms"] if p["id"] == "youtube")
+          want = [it["id"] for it in yt["items"] if it.get("id")]
 
-json.dump(data, open(PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
-print("youtube total", total)
-PYEOF
+          counts = {}
+          for attempt in range(1, 4):
+              try:
+                  counts = parse(fetch())
+              except Exception as exc:
+                  print(f"attempt {attempt}: fetch failed: {exc}")
+                  counts = {}
+              if all(v in counts for v in want):
+                  break
+              print(f"attempt {attempt}: got {len(counts)} of {len(want)} videos, retrying")
+              time.sleep(20 * attempt)
+
+          missing = [v for v in want if v not in counts]
+          if missing:
+              print(f"could not read {len(missing)} video(s) ({', '.join(missing)}); leaving stats/data.json untouched")
+              sys.exit(0)
+
+          old_total = yt.get("views")
+          items = [{**it, "views": counts[it["id"]]} for it in yt["items"] if it.get("id")]
+          items.sort(key=lambda x: -x["views"])
+          total = sum(it["views"] for it in items)
+
+          now = datetime.now(CAIRO)
+          if old_total != total:
+              yt["prev_views"] = old_total
+              yt["prev_at"] = yt.get("read_at")
+          yt["views"] = total
+          yt["items"] = items
+          yt["read_at"] = now.isoformat(timespec="seconds")
+          yt["read_label"] = label(now)
+          yt["status"] = "ok"
+          yt["note"] = None
+          yt["source"] = "صفحة قناة يوتيوب العامة"
+          data["updated_at"] = now.isoformat(timespec="seconds")
+          data["updated_label"] = label(now)
+          data["total"] = sum(p["views"] for p in data["platforms"] if isinstance(p.get("views"), int))
+
+          json.dump(data, open(PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          print("youtube views:", {it["id"]: it["views"] for it in items}, "total", total)
+          PYEOF
           python3 /tmp/update_stats.py
+
       - name: Commit if changed
         run: |
           git config user.name "nitro-stats-bot"
@@ -91,6 +128,6 @@ PYEOF
             echo "no change"
           else
             git add stats/data.json
-            git commit -m "stats: refresh YouTube views"
+            git commit -m "stats: refresh YouTube views from the public channel page"
             git push
           fi
